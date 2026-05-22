@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#D4A574"/>
+      <stop offset="100%" stop-color="#8B6F47"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <circle cx="200" cy="200" r="140" fill="rgba(255,255,255,0.08)"/>
+  <circle cx="200" cy="200" r="100" fill="rgba(255,255,255,0.10)"/>
+  <text x="200" y="195" font-size="90" text-anchor="middle" dominant-baseline="middle">🫙</text>
+  <text x="200" y="285" font-size="20" text-anchor="middle" fill="rgba(255,255,255,0.9)"
+        font-family="Georgia, serif" font-weight="600">Mustard Oil</text>
+</svg>

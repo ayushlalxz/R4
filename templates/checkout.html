@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% block title %}Checkout · R4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>Checkout</h1>
+  </div>
+</section>
+
+<form method="POST" action="{{ url_for('place_order') }}" id="checkout-form" onsubmit="return validateCheckout()">
+<div class="checkout-layout">
+
+  <!-- Left: Address + Payment -->
+  <div class="checkout-left">
+
+    <!-- Delivery Address -->
+    <div class="account-section">
+      <div class="account-section-header"><h3>Delivery Address</h3></div>
+      {% if addresses %}
+        <div class="checkout-address-list" id="address-list">
+          {% for addr in addresses %}
+          <label class="checkout-address-card {% if addr.is_default %}selected{% endif %}"
+                 id="addr-card-{{ addr.id }}"
+                 onclick="selectAddress({{ addr.id }})">
+            <input type="radio" name="address_id" value="{{ addr.id }}"
+                   {% if addr.is_default %}checked{% endif %}
+                   style="display:none" />
+            {% if addr.is_default %}<span class="address-default-badge">Default</span>{% endif %}
+            <p class="addr-name">{{ addr.full_name }}</p>
+            <p class="addr-line">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}</p>
+            <p class="addr-line">{{ addr.city }}, {{ addr.state }} — {{ addr.pincode }}</p>
+            <p class="addr-phone">📞 {{ addr.phone }}</p>
+          </label>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('account_addresses') }}" class="btn btn-ghost" style="margin-top:12px;font-size:0.85rem;">
+          + Manage / Add Address
+        </a>
+      {% else %}
+        <div class="account-empty">
+          <span>📍</span>
+          <p>No saved addresses. <a href="{{ url_for('account_addresses') }}" class="auth-link">Add one now</a></p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Payment Method -->
+    <div class="account-section" style="margin-top:24px">
+      <div class="account-section-header"><h3>Payment Method</h3></div>
+      <div class="payment-options">
+        <div class="payment-option selected" id="pay-cod" onclick="selectPayment('cod')">
+          <input type="radio" name="payment_method" value="cod" checked style="display:none" />
+          <span class="payment-icon">💵</span>
+          <div>
+            <p class="payment-title">Cash on Delivery</p>
+            <p class="payment-sub">Pay when your order arrives</p>
+          </div>
+        </div>
+        <div class="payment-option" id="pay-upi" onclick="selectPayment('upi')">
+          <input type="radio" name="payment_method" value="upi" style="display:none" />
+          <span class="payment-icon">📱</span>
+          <div>
+            <p class="payment-title">UPI</p>
+            <p class="payment-sub">GPay, PhonePe, Paytm</p>
+          </div>
+        </div>
+        <div class="payment-option" id="pay-card" onclick="selectPayment('card')">
+          <input type="radio" name="payment_method" value="card" style="display:none" />
+          <span class="payment-icon">💳</span>
+          <div>
+            <p class="payment-title">Card</p>
+            <p class="payment-sub">Debit / Credit card</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPI sub-form — powered by Razorpay -->
+      <div id="upi-form" class="payment-subform" style="display:none">
+        <p class="payment-note" style="margin-top:16px;margin-bottom:14px;">
+          Secure payment powered by Razorpay. Pay via any UPI app — GPay, PhonePe, Paytm &amp; more.
+        </p>
+        <button type="button" class="razorpay-btn" id="razorpay-pay-btn" onclick="initRazorpay()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Pay with Razorpay
+        </button>
+      </div>
+
+      <!-- Card sub-form -->
+      <div id="card-form" class="payment-subform" style="display:none">
+        <div class="form-group" style="margin-top:16px">
+          <label>Card Number</label>
+          <input type="text" class="form-input" placeholder="•••• •••• •••• ••••" maxlength="19" />
+        </div>
+        <div class="addr-form-grid" style="margin-top:12px">
+          <div class="form-group">
+            <label>Expiry</label>
+            <input type="text" class="form-input" placeholder="MM / YY" maxlength="7" />
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="text" class="form-input" placeholder="•••" maxlength="3" />
+          </div>
+        </div>
+        <p class="payment-note">Card details are for demo only and are not stored.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Order Summary -->
+  <aside class="checkout-summary">
+    <h3 class="cart-summary-title">Order Summary</h3>
+
+    <div class="checkout-items">
+      {% for item in cart_items %}
+      <div class="checkout-item">
+        <img
+          src="{{ url_for('static', filename='images/' + item.image) }}"
+          alt="{{ item.name }}"
+          class="checkout-item-img"
+          onerror="this.src='{{ url_for('static', filename='images/placeholder.svg') }}'"
+        />
+        <div class="checkout-item-info">
+          <p class="checkout-item-name">{{ item.name }}</p>
+          <p class="checkout-item-meta">₹{{ "%.0f"|format(item.price) }} × {{ item.quantity }}</p>
+        </div>
+        <p class="checkout-item-sub">₹{{ "%.0f"|format(item.price * item.quantity) }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="summary-divider" style="margin:16px 0"></div>
+
+    <div class="summary-row"><span>Subtotal</span><span>₹{{ "%.0f"|format(total) }}</span></div>
+    <div class="summary-row">
+      <span>Delivery</span>
+      <span>{% if delivery == 0 %}<span class="free">Free</span>{% else %}₹{{ delivery }}{% endif %}</span>
+    </div>
+    {% if total < 499 %}
+      <p class="free-ship-note">Add ₹{{ "%.0f"|format(499 - total) }} more for free delivery!</p>
+    {% endif %}
+    <div class="summary-divider" style="margin:8px 0"></div>
+    <div class="summary-row summary-grand"><span>Total</span><span>₹{{ "%.0f"|format(grand_total) }}</span></div>
+
+    <button type="submit" class="btn btn-primary btn-checkout" style="margin-top:20px">
+      Place Order
+    </button>
+    <a href="{{ url_for('cart') }}" class="btn btn-ghost btn-continue">← Back to Cart</a>
+  </aside>
+
+  <!-- Hidden fields populated by Razorpay payment handler -->
+  <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id" value="" />
+  <input type="hidden" name="razorpay_order_id"   id="rzp_order_id"   value="" />
+  <input type="hidden" name="razorpay_signature"  id="rzp_signature"  value="" />
+</div>
+</form>
+
+<!-- Payment processing overlay -->
+<div class="payment-processing" id="payment-processing">
+  <div class="payment-processing-box">
+    <div class="payment-spinner"></div>
+    <p class="payment-processing-text">Processing your payment…</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectAddress(id) {
+  document.querySelectorAll('.checkout-address-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('addr-card-' + id);
+  if (card) {
+    card.classList.add('selected');
+    card.querySelector('input[type=radio]').checked = true;
+  }
+}
+
+function selectPayment(method) {
+  ['cod','upi','card'].forEach(m => {
+    const el = document.getElementById('pay-' + m);
+    if (el) el.classList.remove('selected');
+    el.querySelector('input[type=radio]').checked = false;
+  });
+  const chosen = document.getElementById('pay-' + method);
+  if (chosen) {
+    chosen.classList.add('selected');
+    chosen.querySelector('input[type=radio]').checked = true;
+  }
+  document.getElementById('upi-form').style.display  = method === 'upi'  ? 'block' : 'none';
+  document.getElementById('card-form').style.display = method === 'card' ? 'block' : 'none';
+}
+
+function validateCheckout() {
+  const selected = document.querySelector('input[name="address_id"]:checked');
+  if (!selected) {
+    showToast('Please select a delivery address.');
+    return false;
+  }
+  return true;
+}
+</script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+// Override validateCheckout: intercept form submit when UPI is selected
+// and route through Razorpay instead of the regular place-order form POST.
+function validateCheckout() {
+  const selectedAddr = document.querySelector('input[name="address_id"]:checked');
+  if (!selectedAddr) {
+    showToast('Please select a delivery address.');
+    return false;
+  }
+  const upiRadio = document.querySelector('input[name="payment_method"][value="upi"]');
+  if (upiRadio && upiRadio.checked) {
+    initRazorpay();
+    return false;
+  }
+  return true;
+}
+</script>
+{% endblock %}

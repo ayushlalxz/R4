@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} · R4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>Order #{{ order.id }}</h1>
+  </div>
+</section>
+
+<div class="account-layout">
+  {% include 'account/_sidebar.html' %}
+
+  <main class="account-main">
+
+    <!-- Order Summary Card -->
+    <div class="order-detail-card">
+      <div class="order-detail-row">
+        <div>
+          <p class="order-detail-label">Order Date</p>
+          <p class="order-detail-val">{{ order.created_at[:10] }}</p>
+        </div>
+        <div>
+          <p class="order-detail-label">Payment</p>
+          <p class="order-detail-val">{{ order.payment_method|upper if order.payment_method else 'N/A' }}</p>
+        </div>
+        <div>
+          <p class="order-detail-label">Status</p>
+          <span class="status-badge status-{{ order.status }}">{{ order.status|capitalize }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Timeline -->
+    {% set step_map = {'pending': 0, 'confirmed': 1, 'processing': 2, 'shipped': 3, 'delivered': 4} %}
+    {% set current_step = step_map.get(order.status, 0) %}
+    {% if order.status != 'cancelled' %}
+    <div class="order-timeline">
+      {% for s in statuses %}
+      {% set idx = loop.index0 %}
+      <div class="timeline-step {% if idx < current_step %}completed{% elif idx == current_step %}active{% else %}pending{% endif %}">
+        <div class="timeline-circle">
+          {% if idx < current_step %}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          {% else %}
+          {{ idx + 1 }}
+          {% endif %}
+        </div>
+        <span class="timeline-label">{{ s|capitalize }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="account-section" style="background:#FFF5F5;border-color:#FECACA;">
+      <p style="color:#DC2626;font-weight:600;text-align:center;padding:12px 0;">This order was cancelled.</p>
+    </div>
+    {% endif %}
+
+    <!-- Items -->
+    <div class="account-section">
+      <div class="account-section-header"><h3>Items Ordered</h3></div>
+      {% for item in items %}
+      <div class="order-item-row">
+        <img
+          src="{{ url_for('static', filename='images/' + (item.product_image or 'placeholder.svg')) }}"
+          alt="{{ item.product_name }}"
+          class="order-item-img"
+          onerror="this.src='{{ url_for('static', filename='images/placeholder.svg') }}'"
+        />
+        <div class="order-item-info">
+          <p class="order-item-name">{{ item.product_name }}</p>
+          <p class="order-item-meta">₹{{ "%.0f"|format(item.product_price) }} × {{ item.quantity }}</p>
+        </div>
+        <p class="order-item-subtotal">₹{{ "%.0f"|format(item.subtotal) }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Total Breakdown -->
+    <div class="account-section order-totals">
+      <div class="summary-row"><span>Subtotal</span><span>₹{{ "%.0f"|format(order.total_amount) }}</span></div>
+      <div class="summary-row">
+        <span>Delivery</span>
+        <span>{% if order.delivery_charge == 0 %}<span class="free">Free</span>{% else %}₹{{ "%.0f"|format(order.delivery_charge) }}{% endif %}</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-row summary-grand">
+        <span>Total Paid</span>
+        <span>₹{{ "%.0f"|format(order.total_amount + order.delivery_charge) }}</span>
+      </div>
+    </div>
+
+    <!-- Delivery Address -->
+    {% if address %}
+    <div class="account-section">
+      <div class="account-section-header"><h3>Delivery Address</h3></div>
+      <div class="address-card">
+        <p class="addr-name">{{ address.full_name }}</p>
+        <p class="addr-line">{{ address.address_line1 }}{% if address.address_line2 %}, {{ address.address_line2 }}{% endif %}</p>
+        <p class="addr-line">{{ address.city }}, {{ address.state }} — {{ address.pincode }}</p>
+        <p class="addr-phone">📞 {{ address.phone }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if order.status in ('pending', 'confirmed') %}
+    <!-- Cancel Order -->
+    <div class="cancel-order-wrap" id="cancel-wrap">
+      <button type="button" class="btn btn-danger" id="cancel-trigger" onclick="confirmCancel()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        Cancel Order
+      </button>
+      <div class="cancel-confirm-box" id="cancel-confirm" style="display:none">
+        <p class="cancel-confirm-msg">Are you sure you want to cancel this order?</p>
+        <div class="cancel-confirm-actions">
+          <form method="POST" action="{{ url_for('cancel_order', order_id=order.id) }}" style="display:inline">
+            <button type="submit" class="btn btn-danger">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              Yes, Cancel Order
+            </button>
+          </form>
+          <button type="button" class="btn btn-ghost" onclick="confirmCancel()">No, Keep Order</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:16px;">
+      <a href="{{ url_for('account_orders') }}" class="btn btn-ghost">← Back to Orders</a>
+    </div>
+
+  </main>
+</div>
+{% endblock %}

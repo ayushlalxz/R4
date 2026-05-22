@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}My Account · R4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>My Account</h1>
+  </div>
+</section>
+
+<div class="account-layout">
+
+  {% include 'account/_sidebar.html' %}
+
+  <main class="account-main">
+    <div class="account-welcome-card">
+      <div class="welcome-avatar">{{ session.username[0]|upper }}</div>
+      <div>
+        <h2 class="welcome-name">Hello, {{ session.username }}!</h2>
+        <p class="welcome-sub">Member since {{ user.created_at[:10] }}</p>
+      </div>
+    </div>
+
+    <div class="account-stats-row">
+      <div class="account-stat-card">
+        <span class="account-stat-num">{{ order_count }}</span>
+        <span class="account-stat-label">Total Orders</span>
+      </div>
+      <div class="account-stat-card">
+        <span class="account-stat-num">{{ addr_count }}</span>
+        <span class="account-stat-label">Saved Addresses</span>
+      </div>
+    </div>
+
+    {% if orders %}
+    <div class="account-section">
+      <div class="account-section-header">
+        <h3>Recent Orders</h3>
+        <a href="{{ url_for('account_orders') }}" class="view-all">View All →</a>
+      </div>
+      {% for o in orders %}
+      <div class="order-row">
+        <div class="order-row-info">
+          <span class="order-id">#{{ o.order.id }}</span>
+          <span class="order-date">{{ o.order.created_at[:10] }}</span>
+          <span class="order-meta">{{ o.count }} item{{ 's' if o.count != 1 }}</span>
+        </div>
+        <div class="order-row-right">
+          <span class="order-total">₹{{ "%.0f"|format(o.order.total_amount + o.order.delivery_charge) }}</span>
+          <span class="status-badge status-{{ o.order.status }}">{{ o.order.status|capitalize }}</span>
+          <a href="{{ url_for('account_order_detail', order_id=o.order.id) }}" class="btn btn-outline-sm">View</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="account-section">
+      <div class="account-empty">
+        <span>📦</span>
+        <p>No orders yet. <a href="{{ url_for('products') }}" class="auth-link">Start shopping</a></p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if default_addr %}
+    <div class="account-section">
+      <div class="account-section-header">
+        <h3>Default Address</h3>
+        <a href="{{ url_for('account_addresses') }}" class="view-all">Manage →</a>
+      </div>
+      <div class="address-card address-card-default">
+        <p class="addr-name">{{ default_addr.full_name }}</p>
+        <p class="addr-line">{{ default_addr.address_line1 }}{% if default_addr.address_line2 %}, {{ default_addr.address_line2 }}{% endif %}</p>
+        <p class="addr-line">{{ default_addr.city }}, {{ default_addr.state }} — {{ default_addr.pincode }}</p>
+        <p class="addr-phone">📞 {{ default_addr.phone }}</p>
+      </div>
+    </div>
+    {% endif %}
+  </main>
+
+</div>
+{% endblock %}

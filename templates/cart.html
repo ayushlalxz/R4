@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}My Cart · R4{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>🛒 Your Cart</h1>
+  </div>
+</section>
+
+<div class="cart-layout">
+
+  {% if items %}
+
+  <div class="cart-items-col">
+    {% for item in items %}
+    <div class="cart-item" id="cart-item-{{ item.cart_id }}">
+      <a href="{{ url_for('product_detail', product_id=item.id) }}" class="cart-item-img-link">
+        <img
+          src="{{ url_for('static', filename='images/' + item.image) }}"
+          alt="{{ item.name }}"
+          class="cart-item-img"
+          onerror="this.src='{{ url_for('static', filename='images/placeholder.svg') }}'"
+        />
+      </a>
+      <div class="cart-item-details">
+        <a href="{{ url_for('product_detail', product_id=item.id) }}">
+          <h3 class="cart-item-name">{{ item.name }}</h3>
+        </a>
+        <p class="cart-item-meta">{{ item.category|capitalize }}{% if item.weight %} · {{ item.weight }}{% endif %}</p>
+        <p class="cart-item-price-unit">₹{{ "%.0f"|format(item.price) }} each</p>
+        <div class="cart-item-controls">
+          <div class="qty-selector qty-sm">
+            <button class="qty-btn" onclick="updateCartItem({{ item.cart_id }}, {{ item.quantity - 1 }})">−</button>
+            <span class="qty-display" id="qty-{{ item.cart_id }}">{{ item.quantity }}</span>
+            <button class="qty-btn" onclick="updateCartItem({{ item.cart_id }}, {{ item.quantity + 1 }})">+</button>
+          </div>
+          <span class="cart-item-subtotal" id="sub-{{ item.cart_id }}">₹{{ "%.0f"|format(item.price * item.quantity) }}</span>
+          <button class="cart-remove-btn" onclick="removeCartItem({{ item.cart_id }}, {{ item.price }})" title="Remove">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <aside class="cart-summary">
+    <h3 class="cart-summary-title">Order Summary</h3>
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span id="cart-total">₹{{ "%.0f"|format(total) }}</span>
+    </div>
+    <div class="summary-row">
+      <span>Delivery</span>
+      <span id="delivery-charge">{% if total >= 499 %}<span class="free">Free</span>{% else %}₹49{% endif %}</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-row summary-grand">
+      <span>Total</span>
+      <span id="grand-total">₹{{ "%.0f"|format(total if total >= 499 else total + 49) }}</span>
+    </div>
+    {% if total < 499 %}
+      <p class="free-ship-note">Add ₹{{ "%.0f"|format(499 - total) }} more for free delivery!</p>
+    {% endif %}
+    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-checkout" style="justify-content:center">
+      Proceed to Checkout
+    </a>
+    <a href="{{ url_for('products') }}" class="btn btn-ghost btn-continue">Continue Shopping</a>
+  </aside>
+
+  {% else %}
+
+  <div class="empty-cart">
+    <span>🛒</span>
+    <h2>Your cart is empty</h2>
+    <p>Looks like you haven't added any products yet.</p>
+    <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+  </div>
+
+  {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const PRICES = {
+  {% for item in items %}
+  {{ item.cart_id }}: {{ item.price }},
+  {% endfor %}
+};
+
+function updateCartItem(cartId, newQty) {
+  fetch('/update-cart', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cart_id: cartId, quantity: newQty })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      if (newQty <= 0) {
+        document.getElementById('cart-item-' + cartId)?.remove();
+        if (data.cart_count === 0) location.reload();
+      } else {
+        const qtyEl = document.getElementById('qty-' + cartId);
+        if (qtyEl) qtyEl.textContent = newQty;
+        const subEl = document.getElementById('sub-' + cartId);
+        if (subEl) subEl.textContent = '₹' + Math.round(PRICES[cartId] * newQty);
+      }
+      updateSummary(data.total);
+      updateBadge(data.cart_count);
+    }
+  });
+}
+
+function removeCartItem(cartId, price) {
+  fetch('/remove-from-cart', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cart_id: cartId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('cart-item-' + cartId)?.remove();
+      updateSummary(data.total);
+      updateBadge(data.cart_count);
+      if (data.cart_count === 0) location.reload();
+    }
+  });
+}
+
+function updateSummary(total) {
+  document.getElementById('cart-total').textContent = '₹' + Math.round(total);
+  const delivery = total >= 499 ? 0 : 49;
+  const deliveryEl = document.getElementById('delivery-charge');
+  if (deliveryEl) deliveryEl.innerHTML = delivery === 0 ? '<span class="free">Free</span>' : '₹49';
+  const grandEl = document.getElementById('grand-total');
+  if (grandEl) grandEl.textContent = '₹' + Math.round(total + delivery);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}My Orders · R4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>My Orders</h1>
+  </div>
+</section>
+
+<div class="account-layout">
+  {% include 'account/_sidebar.html' %}
+
+  <main class="account-main">
+    {% if orders %}
+      {% for o in orders %}
+      <div class="order-row">
+        <div class="order-row-info">
+          <span class="order-id">#{{ o.order.id }}</span>
+          <span class="order-date">{{ o.order.created_at[:10] }}</span>
+          <span class="order-meta">{{ o.count }} item{{ 's' if o.count != 1 }}</span>
+        </div>
+        <div class="order-row-right">
+          <span class="order-total">₹{{ "%.0f"|format(o.order.total_amount + o.order.delivery_charge) }}</span>
+          <span class="status-badge status-{{ o.order.status }}">{{ o.order.status|capitalize }}</span>
+          <a href="{{ url_for('account_order_detail', order_id=o.order.id) }}" class="btn btn-outline-sm">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="account-empty">
+        <span>📦</span>
+        <h3>No orders yet</h3>
+        <p>You haven't placed any orders. Start shopping to see them here.</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary">Shop Now</a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

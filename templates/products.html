@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}
+  {% if category != 'all' %}{{ category|capitalize }} — {% endif %}All Products · R4
+{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>
+      {% if category == 'oils' %}🫙 Cold-Pressed Oils
+      {% elif category == 'sattu' %}💪 Sattu
+      {% elif category == 'atta' %}🌾 Stone-Ground Atta
+      {% else %}All Natural Products
+      {% endif %}
+    </h1>
+    {% if search %}
+      <p class="search-result-label">Search results for "<strong>{{ search }}</strong>" — {{ products|length }} found</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="products-page">
+
+  <!-- Sidebar Filters -->
+  <aside class="filters-sidebar">
+    <h3 class="filter-title">Categories</h3>
+    <nav class="filter-nav">
+      <a href="{{ url_for('products') }}"
+         class="filter-link {% if category == 'all' %}active{% endif %}">
+        All Products <span class="filter-count">({{ products|length }})</span>
+      </a>
+      <a href="{{ url_for('products', category='oils') }}"
+         class="filter-link {% if category == 'oils' %}active{% endif %}">
+        🫙 Oils
+      </a>
+      <a href="{{ url_for('products', category='sattu') }}"
+         class="filter-link {% if category == 'sattu' %}active{% endif %}">
+        💪 Sattu
+      </a>
+      <a href="{{ url_for('products', category='atta') }}"
+         class="filter-link {% if category == 'atta' %}active{% endif %}">
+        🌾 Atta &amp; Flour
+      </a>
+    </nav>
+
+    <div class="filter-divider"></div>
+
+    <h3 class="filter-title">Search</h3>
+    <form action="{{ url_for('products') }}" method="GET" class="sidebar-search">
+      {% if category != 'all' %}
+        <input type="hidden" name="category" value="{{ category }}" />
+      {% endif %}
+      <input type="text" name="q" value="{{ search }}" placeholder="Search products…" class="sidebar-search-input" />
+      <button type="submit" class="sidebar-search-btn">Go</button>
+    </form>
+  </aside>
+
+  <!-- Products Grid -->
+  <div class="products-main">
+    {% if products %}
+      <div class="products-grid products-grid-main" id="products-grid">
+        {% for product in products %}
+          {% include 'partials/product_card.html' %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span>🌿</span>
+        <h3>No products found</h3>
+        <p>Try a different category or search term.</p>
+        <a href="{{ url_for('products') }}" class="btn btn-primary">View All Products</a>
+      </div>
+    {% endif %}
+  </div>
+
+</section>
+{% endblock %}

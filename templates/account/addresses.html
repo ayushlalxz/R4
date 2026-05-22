@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}My Addresses · R4{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner">
+    <h1>My Addresses</h1>
+  </div>
+</section>
+
+<div class="account-layout">
+  {% include 'account/_sidebar.html' %}
+
+  <main class="account-main">
+
+    {% if addresses %}
+    <div class="address-grid">
+      {% for addr in addresses %}
+      <div class="address-card {% if addr.is_default %}address-card-default{% endif %}">
+        {% if addr.is_default %}
+          <span class="address-default-badge">Default</span>
+        {% endif %}
+        <p class="addr-name">{{ addr.full_name }}</p>
+        <p class="addr-line">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}</p>
+        <p class="addr-line">{{ addr.city }}, {{ addr.state }} — {{ addr.pincode }}</p>
+        <p class="addr-phone">📞 {{ addr.phone }}</p>
+        <div class="address-card-actions">
+          {% if not addr.is_default %}
+          <form method="POST" action="{{ url_for('set_default_address') }}" style="display:inline">
+            <input type="hidden" name="address_id" value="{{ addr.id }}" />
+            <button type="submit" class="btn btn-outline-sm">Set as Default</button>
+          </form>
+          {% endif %}
+          <form method="POST" action="{{ url_for('delete_address') }}" style="display:inline"
+                onsubmit="return confirmDelete('Delete this address?')">
+            <input type="hidden" name="address_id" value="{{ addr.id }}" />
+            <button type="submit" class="btn-addr-delete">Delete</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="account-empty" style="margin-bottom:32px">
+      <span>📍</span>
+      <p>No saved addresses yet.</p>
+    </div>
+    {% endif %}
+
+    {% if addr_count < 5 %}
+    <div class="account-section">
+      <div class="account-section-header"><h3>Add New Address</h3></div>
+      <form method="POST" action="{{ url_for('add_address') }}" class="address-form">
+        <div class="addr-form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="full_name" required class="form-input" placeholder="Recipient's full name" />
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" name="phone" required class="form-input" placeholder="10-digit mobile number" pattern="[0-9]{10}" />
+          </div>
+          <div class="form-group addr-form-full">
+            <label>Address Line 1</label>
+            <input type="text" name="address_line1" required class="form-input" placeholder="House / Flat No., Street, Area" />
+          </div>
+          <div class="form-group addr-form-full">
+            <label>Address Line 2 <span style="font-weight:400;opacity:0.6">(optional)</span></label>
+            <input type="text" name="address_line2" class="form-input" placeholder="Landmark, Colony, etc." />
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" name="city" required class="form-input" placeholder="City" />
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <select name="state" required class="form-input">
+              <option value="">Select state…</option>
+              {% for s in indian_states %}
+              <option value="{{ s }}">{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pincode</label>
+            <input type="text" name="pincode" required class="form-input" placeholder="6-digit pincode" pattern="[0-9]{6}" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:8px">Save Address</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="addr-limit-note">You have reached the maximum of 5 saved addresses. Delete one to add another.</p>
+    {% endif %}
+
+  </main>
+</div>
+{% endblock %}

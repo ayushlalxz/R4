@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block title %}R4 — Pure Natural Products from Indian Farms{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-eyebrow">Farm-to-Table · Cold-Pressed · Stone-Ground</p>
+    <h1 class="hero-title">Nature's Finest,<br/><em>Unadulterated.</em></h1>
+    <p class="hero-subtitle">Cold-pressed oils, protein-rich sattu, and stone-ground atta — brought directly from Indian farms to your kitchen. No chemicals. No shortcuts.</p>
+    <div class="hero-search">
+      <form action="{{ url_for('products') }}" method="GET" class="search-form">
+        <input type="text" name="q" placeholder="Search for mustard oil, sattu, wheat atta…" class="search-input" autocomplete="off" />
+        <button type="submit" class="search-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </form>
+    </div>
+    <div class="hero-cta">
+      <a href="{{ url_for('products') }}" class="btn btn-primary">Shop All Products</a>
+      <a href="#categories"               class="btn btn-ghost">Browse Categories</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-blob"></div>
+    <div class="hero-icons-grid">
+      <div class="hero-icon-card">🫙<span>Cold-Pressed Oils</span></div>
+      <div class="hero-icon-card">🌾<span>Stone-Ground Atta</span></div>
+      <div class="hero-icon-card">💪<span>Protein Sattu</span></div>
+      <div class="hero-icon-card">🌿<span>Zero Chemicals</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Bar -->
+<section class="trust-bar">
+  <div class="trust-item"><span>🚜</span><p>Directly from Farms</p></div>
+  <div class="trust-item"><span>🧪</span><p>No Preservatives</p></div>
+  <div class="trust-item"><span>🌡️</span><p>Cold-Pressed</p></div>
+  <div class="trust-item"><span>🪨</span><p>Stone-Ground</p></div>
+  <div class="trust-item"><span>📦</span><p>Free Shipping ₹499+</p></div>
+</section>
+
+<!-- Categories -->
+<section class="categories-section" id="categories">
+  <div class="section-header">
+    <h2 class="section-title">Shop by Category</h2>
+    <p class="section-sub">Three pillars of wholesome Indian nutrition</p>
+  </div>
+  <div class="categories-grid">
+
+    <a href="{{ url_for('products', category='oils') }}" class="cat-card cat-oils">
+      <div class="cat-bg"></div>
+      <div class="cat-content">
+        <span class="cat-icon">🫙</span>
+        <h3>Cold-Pressed Oils</h3>
+        <p>Mustard, coconut, sesame, and groundnut oils — extracted without heat to preserve every nutrient.</p>
+        <span class="cat-link">Shop Oils →</span>
+      </div>
+    </a>
+
+    <a href="{{ url_for('products', category='sattu') }}" class="cat-card cat-sattu">
+      <div class="cat-bg"></div>
+      <div class="cat-content">
+        <span class="cat-icon">💪</span>
+        <h3>Sattu</h3>
+        <p>Roasted gram flour — Bihar's ancient superfood. High protein, cooling, and naturally energising.</p>
+        <span class="cat-link">Shop Sattu →</span>
+      </div>
+    </a>
+
+    <a href="{{ url_for('products', category='atta') }}" class="cat-card cat-atta">
+      <div class="cat-bg"></div>
+      <div class="cat-content">
+        <span class="cat-icon">🌾</span>
+        <h3>Stone-Ground Atta</h3>
+        <p>Chakki-ground wheat, jowar, bajra, and besan — whole grain goodness the traditional way.</p>
+        <span class="cat-link">Shop Atta →</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="featured-section">
+  <div class="section-header">
+    <h2 class="section-title">Featured Products</h2>
+    <a href="{{ url_for('products') }}" class="view-all">View All →</a>
+  </div>
+  <div class="products-grid">
+    {% for product in featured %}
+      {% include 'partials/product_card.html' %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Why R4 -->
+<section class="why-section">
+  <div class="why-text">
+    <p class="section-eyebrow">Our Philosophy</p>
+    <h2>Food the way nature intended</h2>
+    <p>Modern food processing strips away the very nutrients that make food nourishing. At R4, we believe in returning to roots — cold-pressing oils instead of using chemical solvents, stone-grinding grains instead of roller mills, and sourcing directly from farmers who grow with care.</p>
+    <p>Every product is tested, pure, and arrives at your door exactly as nature made it.</p>
+    <a href="{{ url_for('products') }}" class="btn btn-primary">Explore Products</a>
+  </div>
+  <div class="why-stats">
+    <div class="stat-card"><span class="stat-num">100%</span><span class="stat-label">Natural Ingredients</span></div>
+    <div class="stat-card"><span class="stat-num">0</span><span class="stat-label">Chemical Additives</span></div>
+    <div class="stat-card"><span class="stat-num">50+</span><span class="stat-label">Farm Partners</span></div>
+    <div class="stat-card"><span class="stat-num">11</span><span class="stat-label">Products &amp; Growing</span></div>
+  </div>
+</section>
+
+<!-- Oils Preview -->
+<section class="preview-section">
+  <div class="section-header">
+    <h2 class="section-title">🫙 Cold-Pressed Oils</h2>
+    <a href="{{ url_for('products', category='oils') }}" class="view-all">See All Oils →</a>
+  </div>
+  <div class="products-grid">
+    {% for product in oils %}{% include 'partials/product_card.html' %}{% endfor %}
+  </div>
+</section>
+
+<!-- Sattu Preview -->
+<section class="preview-section bg-soft">
+  <div class="section-header">
+    <h2 class="section-title">💪 Sattu</h2>
+    <a href="{{ url_for('products', category='sattu') }}" class="view-all">See All Sattu →</a>
+  </div>
+  <div class="products-grid">
+    {% for product in sattu %}{% include 'partials/product_card.html' %}{% endfor %}
+  </div>
+</section>
+
+<!-- Atta Preview -->
+<section class="preview-section">
+  <div class="section-header">
+    <h2 class="section-title">🌾 Stone-Ground Atta</h2>
+    <a href="{{ url_for('products', category='atta') }}" class="view-all">See All Atta →</a>
+  </div>
+  <div class="products-grid">
+    {% for product in atta %}{% include 'partials/product_card.html' %}{% endfor %}
+  </div>
+</section>
+
+{% endblock %}
