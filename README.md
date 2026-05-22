@@ -1,4 +1,4 @@
-# 🌿 Prakriti — Natural Products E-Commerce Store
+# 🌿 R4— Natural Products E-Commerce Store
 
 A full-stack Flask e-commerce website for selling natural products: cold-pressed oils, sattu, and stone-ground atta.
 
